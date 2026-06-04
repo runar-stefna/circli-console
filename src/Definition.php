@@ -21,9 +21,9 @@ abstract class Definition
 	private array $aliases = [];
 	/** @var list<string> */
 	private array $usages = [];
-	/** @var string|callable|null */
+	/** @var string|callable(InputInterface, OutputInterface): int|null */
 	private $command;
-	/** @var array<string|callable> */
+	/** @var array<string, callable(CompletionInput $input, CompletionSuggestions $suggestions, callable $default): void|string> */
 	private array $completions = [];
 
 	public function __construct()
@@ -35,7 +35,7 @@ abstract class Definition
 	/**
 	 * Adds an argument.
 	 *
-	 * @param int|null $mode The argument mode: InputArgument::REQUIRED or InputArgument::OPTIONAL
+	 * @param int<0, 7>|null $mode The argument mode: InputArgument::REQUIRED or InputArgument::OPTIONAL
 	 * @param string|bool|int|float|array<mixed>|null $default The default value (for InputArgument::OPTIONAL mode only)
 	 * @param list<string>|\Closure(CompletionInput,CompletionSuggestions):list<string|Suggestion> $suggestedValues The values used for input completion
 	 *
@@ -44,9 +44,9 @@ abstract class Definition
 	 */
 	public function addArgument(
 		string $name,
-		int $mode = null,
+		?int $mode = null,
 		string $description = '',
-		string|bool|int|float|array $default = null,
+		string|bool|int|float|array|null $default = null,
 		\Closure|array $suggestedValues = [],
 	): static {
 		$this->definition->addArgument(new InputArgument($name, $mode, $description, $default, $suggestedValues));
@@ -58,7 +58,7 @@ abstract class Definition
 	 * Adds an option.
 	 *
 	 * @param string|list<string>|null $shortcut The shortcuts, can be null, a string of shortcuts delimited by | or an array of shortcuts
-	 * @param int|null $mode The option mode: One of the InputOption::VALUE_* constants
+	 * @param int<0, 31>|null $mode The option mode: One of the InputOption::VALUE_* constants
 	 * @param bool|int|string|string[]|null $default The default value (must be null for InputOption::VALUE_NONE)
 	 * @param list<string>|\Closure(CompletionInput,CompletionSuggestions):list<string|Suggestion> $suggestedValues The values used for input completion
 	 *
@@ -66,10 +66,10 @@ abstract class Definition
 	 */
 	public function addOption(
 		string $name,
-		array|string $shortcut = null,
-		int $mode = null,
+		array|string|null $shortcut = null,
+		?int $mode = null,
 		string $description = '',
-		array|bool|int|string $default = null,
+		array|bool|int|string|null $default = null,
 		\Closure|array $suggestedValues = [],
 	): static {
 		$this->definition->addOption(new InputOption($name, $shortcut, $mode, $description, $default, $suggestedValues));
@@ -94,7 +94,7 @@ abstract class Definition
 	/**
 	 * Sets the aliases for the command.
 	 *
-	 * @param string[] $aliases An array of aliases for the command
+	 * @param iterable<string> $aliases An array of aliases for the command
 	 * @throws InvalidArgumentException When an alias is invalid
 	 */
 	public function setAliases(iterable $aliases): static
@@ -103,7 +103,7 @@ abstract class Definition
 			$this->validateName($alias);
 		}
 
-		$this->aliases = is_array($aliases) ? $aliases : iterator_to_array($aliases);
+		$this->aliases = array_values(is_array($aliases) ? $aliases : iterator_to_array($aliases));
 
 		return $this;
 	}
@@ -157,7 +157,7 @@ abstract class Definition
 	 * Command can be any callable type or a string to be fetched
 	 * from container
 	 *
-	 * @param callable|object|string $command
+	 * @param callable(InputInterface, OutputInterface): int|object|string $command
 	 * @return $this
 	 * @throws InvalidArgumentException When the type is invalid
 	 */
@@ -234,7 +234,7 @@ abstract class Definition
 	}
 
 	/**
-	 * @return callable|string|null
+	 * @return callable(InputInterface, OutputInterface): int|string|null
 	 */
 	public function getCommand(): callable|string|null
 	{

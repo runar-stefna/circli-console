@@ -15,7 +15,7 @@ class Application extends SymfonyApplication
 
 	public function addDefinition(Definition $definition): ?SymfonyCommand
 	{
-		return $this->add($this->createCommand($definition));
+		return $this->addCommand($this->createCommand($definition));
 	}
 
 	public function addDefinitions(Definition ...$definitions): void

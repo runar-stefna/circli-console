@@ -36,8 +36,9 @@ final class Command extends \Symfony\Component\Console\Command\Command
 	{
 		$completions = $this->definition->getCompletions();
 		$fallback = fn () => parent::complete($input, $suggestions);
-		if (isset($completions[$input->getCompletionName()])) {
-			$completionCallable = $this->resolver->createCommand($completions[$input->getCompletionName()]);
+		$completionName = $input->getCompletionName();
+		if ($completionName !== null && isset($completions[$completionName])) {
+			$completionCallable = $this->resolver->createCommand($completions[$completionName]);
 			$completionCallable($input, $suggestions, $fallback);
 		}
 		elseif (isset($completions['__ROOT'])) {
@@ -58,6 +59,7 @@ final class Command extends \Symfony\Component\Console\Command\Command
 		}
 		$output = $this->definition->transformOutput($output, $input);
 		$command = $this->resolver->createCommand($this->definition->getCommand());
+		/** @var int */
 		return $command($input, $output);
 	}
 }
